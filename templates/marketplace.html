@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    .marketplace-header {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .marketplace-header h1 {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .songs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 2rem;
+    }
+    
+    .song-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s;
+    }
+    
+    .song-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .song-header {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 1.5rem;
+    }
+    
+    .song-body {
+        padding: 1.5rem;
+    }
+    
+    .stats-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .stat {
+        text-align: center;
+    }
+    
+    .stat-value {
+        font-size: 1.25rem;
+        font-weight: bold;
+        color: #333;
+    }
+    
+    .stat-label {
+        font-size: 0.875rem;
+        color: #666;
+        margin-top: 0.25rem;
+    }
+    
+    .progress-bar {
+        background: #e5e7eb;
+        height: 10px;
+        border-radius: 5px;
+        overflow: hidden;
+        margin: 1rem 0;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+    
+    .token-badge {
+        display: inline-block;
+        background: rgba(102, 126, 234, 0.1);
+        color: #667eea;
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="marketplace-header">
+    <h1>Song Marketplace</h1>
+    <p>Discover and invest in upcoming music</p>
+</div>
+
+<div class="songs-grid">
+    {% for song in songs %}
+    <div class="song-card">
+        <div class="song-header">
+            <h3>{{ song.title }}</h3>
+            <p style="opacity: 0.9;">{{ song.artist.artist_name }}</p>
+            <div style="margin-top: 1rem;">
+                <span class="token-badge" style="background: rgba(255,255,255,0.2); color: white;">
+                    {{ song.token_symbol or 'TKN' }}
+                </span>
+            </div>
+        </div>
+        <div class="song-body">
+            <div class="stats-row">
+                <div class="stat">
+                    <div class="stat-value">${{ song.token_price }}</div>
+                    <div class="stat-label">Per Token</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">{{ song.available_tokens }}</div>
+                    <div class="stat-label">Available</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">{{ ((song.raised_amount / song.funding_goal * 100) if song.funding_goal > 0 else 0)|int }}%</div>
+                    <div class="stat-label">Funded</div>
+                </div>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: {{ (song.raised_amount / song.funding_goal * 100) if song.funding_goal > 0 else 0 }}%"></div>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; color: #666; font-size: 0.875rem;">
+                <span>${{ "%.0f"|format(song.raised_amount) }} raised</span>
+                <span>Goal: ${{ "%.0f"|format(song.funding_goal) }}</span>
+            </div>
+            
+            <a href="{{ url_for('song_detail', song_id=song.id) }}" class="btn btn-primary" style="width: 100%;">
+                View & Invest
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if not songs %}
+<div style="text-align: center; padding: 3rem; background: white; border-radius: 15px;">
+    <h3>No songs available yet</h3>
+    <p style="color: #666; margin-top: 1rem;">Check back soon for new investment opportunities!</p>
+</div>
+{% endif %}
+{% endblock %}

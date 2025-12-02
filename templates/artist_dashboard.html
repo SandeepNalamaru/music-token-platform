@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    .dashboard-header {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .stats-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .stat-card h3 {
+        color: #666;
+        font-size: 0.875rem;
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+    }
+    
+    .stat-card .value {
+        font-size: 2rem;
+        font-weight: bold;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .songs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+    }
+    
+    .song-card {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .song-card h3 {
+        margin-bottom: 1rem;
+        color: #333;
+    }
+    
+    .progress-bar {
+        background: #e5e7eb;
+        height: 10px;
+        border-radius: 5px;
+        overflow: hidden;
+        margin: 1rem 0;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+    
+    .metric-row {
+        display: flex;
+        justify-content: space-between;
+        margin: 0.5rem 0;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #f3f4f6;
+    }
+    
+    .metric-label {
+        color: #666;
+    }
+    
+    .metric-value {
+        font-weight: 600;
+        color: #333;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div>
+        <h1>Artist Dashboard</h1>
+        <p style="color: #666;">Welcome back, {{ artist.artist_name if artist else current_user.username }}!</p>
+    </div>
+    <a href="{{ url_for('create_song') }}" class="btn btn-primary">
+        + Launch New Song Token
+    </a>
+</div>
+
+<div class="stats-cards">
+    <div class="stat-card">
+        <h3>Total Raised</h3>
+        <div class="value">${{ "%.2f"|format(songs|sum(attribute='raised_amount')) }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Active Songs</h3>
+        <div class="value">{{ songs|length }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Total Investors</h3>
+        <div class="value">{{ songs|map(attribute='investments')|map('length')|sum }}</div>
+    </div>
+</div>
+
+<h2 style="color: white; margin-bottom: 1.5rem;">Your Songs</h2>
+
+<div class="songs-grid">
+    {% for song in songs %}
+    <div class="song-card">
+        <h3>{{ song.title }}</h3>
+        <div class="metric-row">
+            <span class="metric-label">Token Symbol:</span>
+            <span class="metric-value">{{ song.token_symbol or 'TKN' }}</span>
+        </div>
+        <div class="metric-row">
+            <span class="metric-label">Price per Token:</span>
+            <span class="metric-value">${{ song.token_price }}</span>
+        </div>
+        <div class="metric-row">
+            <span class="metric-label">Tokens Available:</span>
+            <span class="metric-value">{{ song.available_tokens }}/{{ song.total_tokens }}</span>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ (song.raised_amount / song.funding_goal * 100) if song.funding_goal > 0 else 0 }}%"></div>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; color: #666; font-size: 0.875rem;">
+            <span>${{ "%.0f"|format(song.raised_amount) }} raised</span>
+            <span>Goal: ${{ "%.0f"|format(song.funding_goal) }}</span>
+        </div>
+        
+        <div class="metric-row">
+            <span class="metric-label">Investors:</span>
+            <span class="metric-value">{{ song.investments|length }}</span>
+        </div>
+        
+        <a href="{{ url_for('song_detail', song_id=song.id) }}" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+            View Details
+        </a>
+    </div>
+    {% endfor %}
+</div>
+
+{% if not songs %}
+<div style="text-align: center; padding: 3rem; background: white; border-radius: 15px;">
+    <h3>You haven't created any song tokens yet</h3>
+    <p style="color: #666; margin: 1rem 0;">Start raising funds for your music today!</p>
+    <a href="{{ url_for('create_song') }}" class="btn btn-primary">
+        Launch Your First Song Token
+    </a>
+</div>
+{% endif %}
+{% endblock %}

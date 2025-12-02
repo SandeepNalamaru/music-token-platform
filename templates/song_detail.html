@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    .song-detail-container {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem;
+    }
+    
+    .main-content {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .investment-panel {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        height: fit-content;
+        position: sticky;
+        top: 2rem;
+    }
+    
+    .song-title {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .artist-name {
+        font-size: 1.25rem;
+        color: #666;
+        margin-bottom: 2rem;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: #f3f4f6;
+        padding: 1.5rem;
+        border-radius: 10px;
+        text-align: center;
+    }
+    
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #333;
+    }
+    
+    .stat-label {
+        font-size: 0.875rem;
+        color: #666;
+        margin-top: 0.25rem;
+    }
+    
+    .perks-section {
+        margin-top: 2rem;
+    }
+    
+    .perk-tier {
+        background: #f9fafb;
+        border: 2px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .perk-tier.vip {
+        border-color: #667eea;
+        background: rgba(102, 126, 234, 0.05);
+    }
+    
+    .perk-tier.premium {
+        border-color: #764ba2;
+        background: rgba(118, 75, 162, 0.05);
+    }
+    
+    .investment-form {
+        margin-top: 1.5rem;
+    }
+    
+    .token-input {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .token-counter {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: 2px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 0.5rem;
+    }
+    
+    .counter-btn {
+        width: 30px;
+        height: 30px;
+        border: none;
+        background: #667eea;
+        color: white;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .counter-btn:hover {
+        background: #764ba2;
+    }
+    
+    #tokenCount {
+        width: 60px;
+        text-align: center;
+        border: none;
+        font-size: 1.1rem;
+        font-weight: bold;
+    }
+    
+    .total-cost {
+        background: #f3f4f6;
+        padding: 1rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        text-align: center;
+    }
+    
+    .progress-visual {
+        background: #e5e7eb;
+        height: 15px;
+        border-radius: 10px;
+        overflow: hidden;
+        margin: 1rem 0;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        transition: width 0.3s;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="song-detail-container">
+    <div class="main-content">
+        <h1 class="song-title">{{ song.title }}</h1>
+        <p class="artist-name">by {{ song.artist.artist_name }}</p>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ song.monthly_streams or 0 }}</div>
+                <div class="stat-label">Monthly Streams</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">${{ "%.2f"|format(song.projected_monthly_royalty or 0) }}</div>
+                <div class="stat-label">Est. Monthly Royalty</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ song.investments|length }}</div>
+                <div class="stat-label">Investors</div>
+            </div>
+        </div>
+        
+        {% if song.spotify_url %}
+        <div style="margin-bottom: 2rem;">
+            <a href="{{ song.spotify_url }}" target="_blank" class="btn" style="background: #1DB954; color: white;">
+                🎵 Listen on Spotify
+            </a>
+        </div>
+        {% endif %}
+        
+        <div class="perks-section">
+            <h3>Investment Perks</h3>
+            {% for perk in perks %}
+            <div class="perk-tier {% if perk.tier == 'VIP' %}vip{% elif perk.tier == 'Premium' %}premium{% endif %}">
+                <h4>{{ perk.tier }} ({{ perk.min_tokens }}+ tokens)</h4>
+                <p>{{ perk.description }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="investment-panel">
+        <h3>Invest in this Song</h3>
+        
+        <div style="margin: 1rem 0;">
+            <span style="font-size: 2rem; font-weight: bold; color: #667eea;">
+                {{ song.token_symbol or 'TKN' }}
+            </span>
+            <span style="font-size: 1.25rem; margin-left: 1rem;">
+                ${{ song.token_price }}/token
+            </span>
+        </div>
+        
+        <div class="progress-visual">
+            <div class="progress-fill" style="width: {{ (song.raised_amount / song.funding_goal * 100) if song.funding_goal > 0 else 0 }}%"></div>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; color: #666;">
+            <span>${{ "%.0f"|format(song.raised_amount) }}</span>
+            <span>${{ "%.0f"|format(song.funding_goal) }} goal</span>
+        </div>
+        
+        <div style="margin-bottom: 1.5rem; padding: 1rem; background: #f3f4f6; border-radius: 10px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span>Available Tokens:</span>
+                <strong>{{ song.available_tokens }}</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <span>Total Supply:</span>
+                <strong>{{ song.total_tokens }}</strong>
+            </div>
+        </div>
+        
+        {% if current_user.is_authenticated %}
+        <form method="POST" action="{{ url_for('invest', song_id=song.id) }}" class="investment-form">
+            <div class="token-input">
+                <label style="margin: 0;">Tokens:</label>
+                <div class="token-counter">
+                    <button type="button" class="counter-btn" onclick="updateTokens(-1)">-</button>
+                    <input type="number" id="tokenCount" name="tokens" value="1" min="1" max="{{ song.available_tokens }}" onchange="updateCost()">
+                    <button type="button" class="counter-btn" onclick="updateTokens(1)">+</button>
+                </div>
+            </div>
+            
+            <div class="total-cost">
+                <div style="color: #666; margin-bottom: 0.5rem;">Total Cost:</div>
+                <div style="font-size: 1.5rem; font-weight: bold;" id="totalCost">${{ song.token_price }}</div>
+            </div>
+            
+            <div style="margin-bottom: 1rem; text-align: center; color: #666;">
+                Your balance: <strong>${{ "%.2f"|format(current_user.balance) }}</strong>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1.1rem;">
+                Invest Now
+            </button>
+        </form>
+        {% else %}
+        <div style="text-align: center; padding: 1rem;">
+            <p style="color: #666; margin-bottom: 1rem;">Please login to invest</p>
+            <a href="{{ url_for('login') }}" class="btn btn-primary" style="width: 100%;">
+                Login to Invest
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+const tokenPrice = {{ song.token_price }};
+const maxTokens = {{ song.available_tokens }};
+
+function updateTokens(change) {
+    const input = document.getElementById('tokenCount');
+    let current = parseInt(input.value) || 1;
+    let newValue = current + change;
+    
+    if (newValue >= 1 && newValue <= maxTokens) {
+        input.value = newValue;
+        updateCost();
+    }
+}
+
+function updateCost() {
+    const tokens = parseInt(document.getElementById('tokenCount').value) || 1;
+    const cost = tokens * tokenPrice;
+    document.getElementById('totalCost').textContent = `$${cost.toFixed(2)}`;
+}
+</script>
+{% endblock %}

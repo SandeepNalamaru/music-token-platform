@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    .create-container {
+        max-width: 600px;
+        margin: 3rem auto;
+        background: white;
+        padding: 2rem;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .create-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    
+    .create-header h2 {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: #333;
+    }
+    
+    input[type="text"],
+    input[type="number"],
+    input[type="url"] {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid #e5e7eb;
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: border-color 0.3s;
+    }
+    
+    input:focus {
+        outline: none;
+        border-color: #667eea;
+    }
+    
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+    
+    .helper-text {
+        font-size: 0.875rem;
+        color: #666;
+        margin-top: 0.25rem;
+    }
+    
+    .preview-box {
+        background: #f3f4f6;
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin-top: 2rem;
+    }
+    
+    .preview-title {
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: #333;
+    }
+    
+    .perk-preview {
+        background: white;
+        padding: 0.75rem;
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="create-container">
+    <div class="create-header">
+        <h2>Launch a Song Token</h2>
+        <p style="color: #666;">Raise funds from your fans</p>
+    </div>
+    
+    <form method="POST">
+        <div class="form-group">
+            <label>Song Title *</label>
+            <input type="text" name="title" required placeholder="Enter your song name">
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label>Token Symbol *</label>
+                <input type="text" name="token_symbol" required placeholder="e.g., SONG" maxlength="5" style="text-transform: uppercase;">
+                <div class="helper-text">3-5 characters, unique identifier</div>
+            </div>
+            
+            <div class="form-group">
+                <label>Token Price ($) *</label>
+                <input type="number" name="token_price" required value="1.0" min="0.1" step="0.1">
+                <div class="helper-text">Price per token in USD</div>
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label>Total Tokens *</label>
+                <input type="number" name="total_tokens" required value="1000" min="100">
+                <div class="helper-text">Total supply available</div>
+            </div>
+            
+            <div class="form-group">
+                <label>Funding Goal ($) *</label>
+                <input type="number" name="funding_goal" required value="1000" min="100">
+                <div class="helper-text">Target amount to raise</div>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label>Spotify URL (optional)</label>
+            <input type="url" name="spotify_url" placeholder="https://open.spotify.com/track/...">
+            <div class="helper-text">Link to your song on Spotify</div>
+        </div>
+        
+        <div class="preview-box">
+            <div class="preview-title">Default Perks (automatically added)</div>
+            <div class="perk-preview">
+                <strong>Basic (10+ tokens):</strong> Access to royalties
+            </div>
+            <div class="perk-preview">
+                <strong>VIP (50+ tokens):</strong> Royalties + Early access to new songs
+            </div>
+            <div class="perk-preview">
+                <strong>Premium (100+ tokens):</strong> Royalties + VIP + Free concert tickets
+            </div>
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 2rem; font-size: 1.1rem;">
+            Launch Song Token
+        </button>
+    </form>
+</div>
+
+<script>
+// Auto-uppercase token symbol
+document.querySelector('input[name="token_symbol"]').addEventListener('input', function(e) {
+    e.target.value = e.target.value.toUpperCase();
+});
+</script>
+{% endblock %}

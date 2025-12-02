@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    .hero {
+        background: white;
+        border-radius: 20px;
+        padding: 4rem;
+        text-align: center;
+        margin-bottom: 3rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .hero h1 {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .hero p {
+        font-size: 1.25rem;
+        color: #666;
+        margin-bottom: 2rem;
+    }
+    
+    .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin: 3rem 0;
+    }
+    
+    .feature-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .feature-icon {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+    }
+    
+    .songs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+    
+    .song-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s;
+    }
+    
+    .song-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .song-header {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 1.5rem;
+    }
+    
+    .song-body {
+        padding: 1.5rem;
+    }
+    
+    .progress-bar {
+        background: #e5e7eb;
+        height: 8px;
+        border-radius: 4px;
+        overflow: hidden;
+        margin: 1rem 0;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        transition: width 0.3s;
+    }
+    
+    .token-info {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 1rem;
+        font-size: 0.9rem;
+        color: #666;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Invest in Music, Support Artists</h1>
+    <p>Buy song tokens, earn royalties, get exclusive perks</p>
+    <div style="display: flex; gap: 1rem; justify-content: center;">
+        <a href="{{ url_for('register') }}" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.75rem 2rem;">
+            Start Investing - Get $5 Bonus
+        </a>
+        <a href="{{ url_for('marketplace') }}" class="btn" style="background: white; border: 2px solid #667eea; color: #667eea; font-size: 1.1rem; padding: 0.75rem 2rem;">
+            Explore Songs
+        </a>
+    </div>
+</div>
+
+<div class="features">
+    <div class="feature-card">
+        <div class="feature-icon">💰</div>
+        <h3>Earn Royalties</h3>
+        <p>Get a share of streaming revenues from songs you invest in</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🎵</div>
+        <h3>Support Artists</h3>
+        <p>Help independent artists fund their music, tours, and merch</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🎫</div>
+        <h3>Exclusive Perks</h3>
+        <p>Get early access, free tickets, and VIP experiences</p>
+    </div>
+</div>
+
+<h2 style="color: white; text-align: center; margin-top: 3rem;">Featured Songs</h2>
+
+<div class="songs-grid">
+    {% for song in songs %}
+    <div class="song-card">
+        <div class="song-header">
+            <h3>{{ song.title }}</h3>
+            <p style="opacity: 0.9;">by {{ song.artist.artist_name }}</p>
+        </div>
+        <div class="song-body">
+            <div class="token-info">
+                <span>Token: {{ song.token_symbol or 'TKN' }}</span>
+                <span>${{ song.token_price }}/token</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: {{ (song.raised_amount / song.funding_goal * 100) if song.funding_goal > 0 else 0 }}%"></div>
+            </div>
+            <div class="token-info">
+                <span>${{ "%.0f"|format(song.raised_amount) }} raised</span>
+                <span>Goal: ${{ "%.0f"|format(song.funding_goal) }}</span>
+            </div>
+            <a href="{{ url_for('song_detail', song_id=song.id) }}" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                View Details
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if not songs %}
+<div style="text-align: center; padding: 3rem; background: white; border-radius: 15px;">
+    <h3>No songs available yet</h3>
+    <p style="color: #666; margin-top: 1rem;">Be the first artist to launch a token!</p>
+</div>
+{% endif %}
+{% endblock %}
